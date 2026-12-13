@@ -5,7 +5,7 @@
       "id": "video-cartoon",
       "rotulo": "Vídeo cartoon",
       "descricao": "Cria vídeos cartoon 3D de divulgação: ideia, história, cenas, som e render, parando para pedir o seu OK em cada etapa.",
-      "versao": "0.9.1",
+      "versao": "0.9.2",
       "pasta": "modulo",
       "instalar": "instalar.sh",
       "desinstalar": "desinstalar.sh",
