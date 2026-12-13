@@ -1,9 +1,9 @@
 /* Tokens do app meu-bot (src/renderer/style.css), claro e escuro */
 :root { --bg: #f5f6f8; --fg: #1c1f23; --muted: #6a737d; --card: #ffffff; --line: #dfe3e8; --accent: #2f6fed; --accent-fg: #ffffff;
-  --ok: #1f8a4c; --ok-bg: #e6f6ec; --bad: #c62828; --warn: #b26a00; --warn-bg: #fff4d6; --navy: #0d2236;
+  --ok: #1f8a4c; --ok-bg: #e6f6ec; --bad: #c62828; --warn: #b26a00; --warn-bg: #fff4d6; --navy: #0d2236; --voce-bg: #e8f0ff; --bad-bg: #fdecec;
   --serif: "New York", ui-serif, Georgia, serif; color-scheme: light; }
 @media (prefers-color-scheme: dark) { :root { --bg: #111317; --fg: #e8eaed; --muted: #9aa3ad; --card: #1a1d23; --line: #2a2f37;
-  --accent: #6c9cff; --accent-fg: #0b1020; --ok: #4ccb7f; --ok-bg: #16281e; --warn: #f0b24a; --warn-bg: #2b2414; --navy: #e8eaed; color-scheme: dark; } }
+  --accent: #6c9cff; --accent-fg: #0b1020; --ok: #4ccb7f; --ok-bg: #16281e; --warn: #f0b24a; --warn-bg: #2b2414; --navy: #e8eaed; --voce-bg: #1c2a45; --bad: #ff6b6b; --bad-bg: #321b1d; color-scheme: dark; } }
 * { box-sizing: border-box; }
 body { margin: 0; display: flex; min-height: 100vh; background: var(--bg); color: var(--fg); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Inter", sans-serif; }
 button { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--fg); border-radius: 8px; padding: 7px 14px; cursor: pointer; }
@@ -32,9 +32,9 @@ h1 { font-family: var(--serif); font-weight: 600; font-size: 30px; margin: 0; co
 .pedido textarea { flex: 1; border: 0; resize: none; background: transparent; color: var(--fg); font: inherit; font-size: 15px; outline: none; }
 .conversa { display: grid; gap: 14px; margin-top: 22px; }
 .balao { max-width: 640px; padding: 10px 14px; border-radius: 14px; }
-.balao.voce { justify-self: end; background: #e8f0ff; color: #0d2236; }
+.balao.voce { justify-self: end; background: var(--voce-bg); color: var(--navy); }
 .balao.agente { background: var(--ok-bg); color: var(--fg); border: 1px solid color-mix(in srgb, var(--ok) 25%, transparent); }
-.balao.erro { background: #fdecec; color: var(--bad); }
+.balao.erro { background: var(--bad-bg); color: var(--bad); }
 .pensando::after { content: "…"; animation: p 1.2s steps(4) infinite; display: inline-block; width: 1.2em; overflow: hidden; vertical-align: bottom; }
 @keyframes p { from { width: 0 } to { width: 1.2em } }
 .ideias { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
@@ -50,7 +50,7 @@ h1 { font-family: var(--serif); font-weight: 600; font-size: 30px; margin: 0; co
 .acoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .coment { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; background: var(--bg); color: var(--fg); }
 .nota.on { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
-.nota.off.on { background: #fdecec; border-color: var(--bad); color: var(--bad); }
+.nota.off.on { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
 .aguardando .selo, .selo { align-self: flex-start; background: var(--warn-bg); color: var(--warn); font-weight: 700; font-size: 12px; border-radius: 99px; padding: 2px 10px; }
 .gostos { width: 100%; min-height: 50vh; border: 1px solid var(--line); border-radius: 12px; padding: 14px; font: 13px/1.6 ui-monospace, Menlo, monospace; background: var(--card); color: var(--fg); }
 pre { white-space: pre-wrap; background: var(--bg); border-radius: 8px; padding: 12px; font-size: 12px; max-height: 50vh; overflow: auto; }
@@ -65,7 +65,7 @@ pre { white-space: pre-wrap; background: var(--bg); border-radius: 8px; padding:
 .cartao ol { margin: 0; padding-left: 20px; }
 .projetos li { position: relative; padding-right: 48px; }
 .excluir { position: absolute; top: 3px; right: 2px; width: 22px; height: 22px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 16px; line-height: 1; border-radius: 6px; }
-.excluir:hover { background: #fdecec; color: var(--bad); }
+.excluir:hover { background: var(--bad-bg); color: var(--bad); }
 
 .modos { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
 .modos button { border: 0; border-radius: 0; padding: 8px 18px; } .modos button.on { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
@@ -87,7 +87,7 @@ pre { white-space: pre-wrap; background: var(--bg); border-radius: 8px; padding:
 .chip-estilo { display: flex; gap: 10px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px 6px 6px; margin: 8px 0 12px; font-size: 13px; }
 .chip-estilo img { width: 64px; height: 40px; object-fit: cover; border-radius: 6px; }
 .montagens { display: grid; gap: 6px; } .montagem { background: var(--warn-bg); border-radius: 8px; padding: 6px 8px; font-size: 12px; } .montagem small { display: block; color: var(--muted); }
-.montagem.erro { background: #fdecec; }
+.montagem.erro { background: var(--bad-bg); }
 
 .estruturas { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-top: 14px; }
 .estrutura.recente { opacity: .6; } .estrutura.sorteada { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
@@ -118,7 +118,7 @@ textarea.coment { resize: vertical; font: inherit; }
 /* narração: uma fala por cena */
 .narracao { margin-top: 12px; max-width: 560px; } .narracao h5 { margin-bottom: 4px; }
 .falas { display: grid; gap: 4px; margin-top: 8px; } .fala { display: grid; grid-template-columns: 150px 1fr 46px; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
-.fala small { text-align: right; font-variant-numeric: tabular-nums; } .fala small.passou { color: #c0353a; font-weight: 600; }
+.fala small { text-align: right; font-variant-numeric: tabular-nums; } .fala small.passou { color: var(--bad); font-weight: 600; }
 /* etapa Cenário: proposta editável (rótulos em cima do campo) */
 .cartao.cenario { max-width: 640px; } .cartao.cenario .campo { grid-template-columns: 1fr; gap: 4px; }
 .cartao.cenario textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; resize: vertical; }

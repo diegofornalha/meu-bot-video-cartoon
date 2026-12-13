@@ -5,6 +5,11 @@ formato `x.y.z`, como no meu-bot) e a da marca `video-cartoon-v<versão>` do git
 **Atualizar** no módulo. Até a 0.9.0 o módulo morava na raiz do [meu-bot-video](https://github.com/diegofornalha/meu-bot-video),
 com as marcas `v<versão>`.
 
+## 0.9.2 · 13 dez 2026
+### Corrigido
+- No tema escuro, os balões do que você escreveu, os avisos de erro e o tempo passado da fala tinham fundo claro fixo.
+  Agora seguem o tema, como o resto da página.
+
 ## 0.9.1 · 13 dez 2026
 ### Mudou
 - **Repositório próprio**: o Vídeo cartoon passa a morar em `diegofornalha/meu-bot-video-cartoon` e se instala colando o
