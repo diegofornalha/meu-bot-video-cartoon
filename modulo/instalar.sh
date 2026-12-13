@@ -3,13 +3,17 @@
 # MODULO_DIR = pasta do módulo; MODULO_PAGINA_TOKEN = arquivo com o token (o serviço recusa pedido sem ele).
 # Os dados (projetos, gostos, motores montados, .venv) ficam em MEU_BOT_VIDEO_DADOS (padrão ~/.local/share/meu-bot-video),
 # fora do repositório: baixar o módulo de novo não apaga nada.
+# MODULO_DADOS, se vier, vale no lugar de MEU_BOT_VIDEO_DADOS. Para testar sem mexer no Estúdio de verdade:
+# PORTA_DE_TESTE=8892 (outra porta) e CARTOON_SEM_BAIXAR=1 (não prepara o Python do render agora).
 set -e
 DIR=$(cd "$(dirname "$0")/.." && pwd)
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
-DADOS=${MEU_BOT_VIDEO_DADOS:-$HOME/.local/share/meu-bot-video}
+DADOS=${MODULO_DADOS:-${MEU_BOT_VIDEO_DADOS:-$HOME/.local/share/meu-bot-video}}
+export MEU_BOT_VIDEO_DADOS="$DADOS"
+PORTA=${PORTA_DE_TESTE:-8865}; export PORTA
 mkdir -p "$DADOS"
 # Python do render e da verificação (numpy, scipy, soundfile, OpenCV): cria o .venv dos dados se não houver nenhum.
-if [ ! -x "$DADOS/.venv/bin/python" ] && [ ! -x "$DIR/.venv/bin/python" ]; then
+if [ -z "${CARTOON_SEM_BAIXAR:-}" ] && [ ! -x "$DADOS/.venv/bin/python" ] && [ ! -x "$DIR/.venv/bin/python" ]; then
   echo "preparando o Python do render (uma vez, pode levar um minuto)…"
   if command -v uv >/dev/null 2>&1; then
     uv venv -q "$DADOS/.venv" && uv pip install -q --python "$DADOS/.venv/bin/python" numpy scipy soundfile opencv-python-headless || echo "aviso: não consegui preparar o Python do render (uv); a página sobe, o render vai falhar"
@@ -25,6 +29,6 @@ fi
 # desinstalador param o laço antes da página, senão ele subiria uma página velha por cima da nova.
 PIDF="$DADOS/server.pid"
 [ -f "$PIDF" ] && kill "$(cat "$PIDF")" 2>/dev/null || true
-kill $(lsof -tiTCP:8865 -sTCP:LISTEN) 2>/dev/null || true
+kill $(lsof -tiTCP:"$PORTA" -sTCP:LISTEN) 2>/dev/null || true
 nohup sh -c 'echo $$ >"$1"; while :; do node "$2"; echo "[vigia] a página saiu (código $?); volta em 3 s"; sleep 3; done' vigia "$PIDF" "$DIR/pagina/server.mjs" >"$DADOS/server.log" 2>&1 &
-echo "estudio=no-ar porta=8865"
+echo "estudio=no-ar porta=$PORTA"

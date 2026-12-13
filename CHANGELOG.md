@@ -1,7 +1,20 @@
-# O que mudou no meu-bot-video
+# O que mudou no Vídeo cartoon
 
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão é a do `modulos.json` (campo `versao`,
-formato `x.y.z`, como no meu-bot): é por ela que o app mostra o botão **Atualizar** no módulo. Regra em `README.md` › Versões.
+formato `x.y.z`, como no meu-bot) e a da marca `video-cartoon-v<versão>` do git: é por ela que o app mostra o botão
+**Atualizar** no módulo. Até a 0.9.0 o módulo morava na raiz do [meu-bot-video](https://github.com/diegofornalha/meu-bot-video),
+com as marcas `v<versão>`.
+
+## 0.9.1 · 13 dez 2026
+### Mudou
+- **Repositório próprio**: o Vídeo cartoon passa a morar em `diegofornalha/meu-bot-video-cartoon` e se instala colando o
+  link em Módulos › Meus módulos. O id (`video-cartoon`), a porta (8865) e a pasta dos dados (`~/.local/share/meu-bot-video`:
+  projetos, gostos, motores montados e o Python do render) são os mesmos: nada se perde.
+- Para testar sem tocar no Estúdio de verdade, os scripts aceitam `PORTA_DE_TESTE` (outra porta), `MODULO_DADOS` (outra
+  pasta de dados) e `CARTOON_SEM_BAIXAR=1` (não prepara o Python do render ao ligar).
+- Os requisitos da ficha dizem o que o Estúdio usa de fato (lemo-opuscar, kit, biblioteca de música, uv ou Python), no
+  lugar do Blender com MCP, que nenhum passo usa. Os motores cartoon-3d e vetor-flat ganharam o texto da licença das
+  fontes que faltava e o cartoon-3d, o arquivo `CREDITS`.
 
 ## 0.9.0 · 9 dez 2026
 ### Novo

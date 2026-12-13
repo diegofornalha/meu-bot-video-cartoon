@@ -1,0 +1,16 @@
+meu-bot-video · motor "Cartoon 3D" (cartoon-3d) · terceiros e licenças
+
+História, personagens (toon.js), escritório (office.js), céu (world.js), cartões (cards.js), planos e tempos: deste motor,
+nascido do vídeo v12. As regras de movimento (câmera sempre andando, enquadramento novo a cada 2,2 s no máximo) seguem as
+do kit ricksclips-style, que não vem neste repositório; nenhum código dele foi copiado.
+
+three.js (vendor/three.module.js e vendor/three.core.js) — MIT (vendor/THREE-LICENSE).
+
+Fontes (SIL Open Font License 1.1; textos das licenças em fonts/):
+- Inter — Rasmus Andersson
+- EB Garamond — Georg Duffner e Octavio Pardo
+- JetBrains Mono — JetBrains
+- Lilita One — Juan Montoreano
+
+Som: música da biblioteca huashu-motion (licença livre, fora do repositório) escolhida pelo roteiro; efeitos sintetizados
+em numpy (mix.py), sem amostras.

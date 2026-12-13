@@ -1,211 +1,104 @@
-# meu-bot-video
+# meu-bot-video-cartoon
 
-Produto de módulos do [meu-bot](https://github.com/diegofornalha/meu-bot) com sete módulos: **Vídeo cartoon**
-(vídeos cartoon 3D de divulgação), **Vídeo de tela** (o passo a passo de cada novidade do meu-bot, gravado nas telas
-do próprio app; seção [Vídeo de tela](#vídeo-de-tela)), **Vídeo generativo** (um vídeo a partir de uma frase, gerado
-por código em Three.js + 3DGS, ASCII, pixel art ou os três combinados; seção [Vídeo generativo](#vídeo-generativo)),
-**Folha de quadros** (a história em poucos quadros lado a lado, numa imagem só, sem renderizar vídeo; seção
-[Folha de quadros](#folha-de-quadros)), **Vídeo de cinema** (um plano de cinema de poucos segundos, feito no Blender;
-seção [Vídeo de cinema](#vídeo-de-cinema)), **Vídeo de fantasia** (uma cena curta de animação 3D com bonecos, feita
-no Blender; seção [Vídeo de fantasia](#vídeo-de-fantasia)) e **Vídeo de colagem** (uma história real contada em cima
-de um mapa, com narração; seção [Vídeo de colagem](#vídeo-de-colagem)).
-O app que o abre é o derivado **meu-bot-video-staging** (repositório `meu-bot-video-app`, só ficha e ícone).
+O **Vídeo cartoon** do [meu-bot](https://github.com/diegofornalha/meu-bot): vídeos curtos de divulgação em estilo cartoon
+3D (e nos outros estilos do catálogo), da ideia ao MP4: ideia, história, roteiro, som e render, parando para pedir o seu OK em cada
+etapa. O jeito é o do meu-bot: **você escreve uma frase, o agente faz o trabalho**, e nada segue sem o seu OK. Cada
+avaliação sua vai para a memória de gostos, que o agente lê antes de propor qualquer coisa: o vídeo melhora com o tempo.
 
-O jeito é o do meu-bot: **você escreve uma frase, o agente faz o trabalho**, e nada segue sem o seu OK. Cada avaliação
-sua vai para a memória de gostos, que o agente lê antes de propor qualquer coisa: o vídeo melhora com o tempo.
+Módulo `video-cartoon`, página **Estúdio de vídeo** em `127.0.0.1:8865`. Antes morava na raiz do
+[meu-bot-video](https://github.com/diegofornalha/meu-bot-video) (`modulo/`, `pagina/`, `estilos/`, `gostos/`…); o histórico
+veio junto. Os outros Estúdios têm repositório próprio: [tela](https://github.com/diegofornalha/meu-bot-video-tela),
+[generativo](https://github.com/diegofornalha/meu-bot-video-generativo),
+[folhas](https://github.com/diegofornalha/meu-bot-video-folhas), [cinema](https://github.com/diegofornalha/meu-bot-video-cinema),
+[fantasia](https://github.com/diegofornalha/meu-bot-video-fantasia) e
+[colagem](https://github.com/diegofornalha/meu-bot-video-colagem).
 
-## Abrir agora (neste Mac)
-Duplo clique em `abrir-estudio.command` (sobe a página em 127.0.0.1:8865 e abre como app).
+## Instalar colando o link
+
+1. No meu-bot, abra **Módulos › Meus módulos › Importar pelo link**.
+2. Cole `https://github.com/diegofornalha/meu-bot-video-cartoon`.
+3. Confira a prévia (nome, descrição, requisitos, porta 8865, versão e commit) e clique em **Instalar**.
+4. Abra o **Estúdio de vídeo** e escreva sobre o que é o vídeo.
+
+**Atualizar** baixa de novo e mostra o commit novo antes de trocar. **Remover** para a página e apaga a cópia. Projetos,
+gostos e motores montados ficam em `~/.local/share/meu-bot-video`, a mesma pasta de quando o módulo vinha no
+meu-bot-video, então nada se perde ao trocar de um para o outro.
+
+Requisitos: Claude Code, Node e, nos caminhos do `config.json`, o renderizador
+[lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) (`lemo`), o kit de verificação ricksclips-style (`kit`) e a
+biblioteca de música (`musicas`, a do huashu-motion). Nenhum deles vem neste repositório. Opcionais: a trilha gerada
+(`viralstick`) e a narração-guia Kokoro (`kokoro`). Na primeira vez o instalador prepara o Python do render (numpy, scipy,
+soundfile e OpenCV, em `<dados>/.venv`, com `uv` ou `python3`).
+
+## Rodar pelo terminal
+
+```sh
+git clone https://github.com/diegofornalha/meu-bot-video-cartoon
+cd meu-bot-video-cartoon
+sh modulo/instalar.sh          # sobe o Estúdio em http://127.0.0.1:8865
+sh modulo/testar.sh            # termina em teste=ok
+sh modulo/desinstalar.sh       # para a página; nunca apaga dados
+```
+
+Neste Mac também dá para abrir com duplo clique em `abrir-estudio.command` (sobe a página em 8865 e abre como app).
+
+Sem `MODULO_PAGINA_TOKEN` a página abre sem token (só em `127.0.0.1`). Para testar sem tocar no Estúdio de verdade nem
+nos seus projetos, use outra porta e outra pasta de dados (o `testar.sh` só diz `teste=ok` com o Python do render
+preparado; `CARTOON_SEM_BAIXAR=1` pula esse preparo):
+
+```sh
+D=$(mktemp -d); echo tokenDeTeste > "$D/pagina.token"
+export MODULO_DIR="$D" MODULO_PAGINA_TOKEN="$D/pagina.token" MODULO_OPCOES="$D/opcoes.json" MODULO_DADOS="$D/dados" PORTA_DE_TESTE=8897
+sh modulo/instalar.sh
+open "http://127.0.0.1:8897/?token=tokenDeTeste"
+sh modulo/testar.sh
+sh modulo/desinstalar.sh
+```
+
+| Variável | Padrão | Para quê |
+|---|---|---|
+| `MODULO_DADOS` ou `MEU_BOT_VIDEO_DADOS` | `~/.local/share/meu-bot-video` | onde ficam projetos, gostos, motores montados e o `.venv` |
+| `MODULO_PAGINA_TOKEN` | nenhum | arquivo com o token que a página exige |
+| `MODULO_OPCOES` | `~/.local/share/meu-bot/modulos/video-cartoon/opcoes.json` | as opções salvas no app |
+| `PORTA_DE_TESTE` | `8865` | outra porta, para testar ao lado do Estúdio de verdade |
+| `CARTOON_SEM_BAIXAR` | vazio | `1` não prepara o Python do render ao ligar |
+| `MONTAGEM_PARALELA`, `MONTAGENS_SIMULTANEAS` | opções do módulo | veja "Montagem do motor" abaixo |
 
 ## O que tem aqui
 ```
-modulos.json          ficha dos sete módulos (contrato do meu-bot: cada um com a sua pagina em 127.0.0.1)
-modulo/               instalar.sh / desinstalar.sh / testar.sh do Vídeo cartoon (página em 8865)
-modulo-tela/ + tela/               Vídeo de tela (8867)
-modulo-generativo/ + generativo/   Vídeo generativo (8869)
-modulo-folhas/ + folhas/           Folha de quadros (8871); usa a cena e as fotos de generativo/
-modulo-cinema/ + cinema/           Vídeo de cinema (8873); usa o Blender sem janela
-modulo-fantasia/ + fantasia/       Vídeo de fantasia (8875); usa o Blender sem janela e o que há em cinema/
-modulo-colagem/ + colagem/         Vídeo de colagem (8881); história no mapa com narração, em Python (sem Blender)
+modulos.json          a ficha do módulo (um só), a que o meu-bot lê na prévia
+config.json           caminhos padrão: lemo-opuscar, kit, música, entregas, trilha gerada, Kokoro
+modulo/               instalar.sh, desinstalar.sh e testar.sh (o contrato do meu-bot)
 pagina/server.mjs     o Estúdio (Node sem dependências); chama o Claude Code deste Mac em modo não interativo
 pagina/ui/            a interface (tokens de cor do app meu-bot, claro e escuro)
-gostos/GOSTOS.md      o que você considera bom (editável no app); avaliacoes.jsonl = cada 👍/👎 com comentário
-estilos/              catálogo, contrato e motores (estilos/motores/cartoon-3d = o motor nascido da v12)
-projetos/<data-titulo>/   um projeto por vídeo (projeto.json, depois roteiro, render…)
+gostos/               a semente da memória de gostos (GOSTOS.md, elenco); a de verdade fica nos dados
+estilos/              catálogo, contrato, biblioteca comum (lib/) e motores (estilos/motores/cartoon-3d = o motor nascido da v12)
+estruturas/           as estruturas de história (jornada do herói, mistério…)
+projetos/             vazio: os projetos ficam nos dados
 docs/produto.md       fatos do produto (de agentesgrok.com): o agente não inventa nada além disto
 docs/repos.md         qual repositório usar em cada etapa, avaliado ao longo do tempo
+ferramentas/          checar.sh (a prova), conferir-minutagem.mjs, conferir-motor.sh e entrar.mjs
+tests/                o contrato com o meu-bot e uma instalação de verdade numa porta livre
+CHANGELOG.md          o que mudou em cada versão
 ```
 
 ## Versões
-Mesmo formato do meu-bot: `x.y.z`, uma por módulo. O Vídeo de tela tem a dele em `tela/CHANGELOG.md` e na marca
-`tela-vX.Y.Z`; o resto deste parágrafo é o Vídeo cartoon. A versão vale em três lugares, sempre iguais (o `ferramentas/checar.sh` confere):
-`versao` no `modulos.json` (é por ela que o app mostra **Atualizar** no módulo), a seção de cima do `CHANGELOG.md` e a marca
-`vX.Y.Z` no git. Toda mudança que precisa chegar a quem usa sobe a versão no mesmo commit e ganha uma linha no `CHANGELOG.md`,
-em linguagem de quem usa: `z` para correção, `y` para coisa nova, `x` para o que quebra projeto ou motor antigo. Depois do push:
-as marcas saem sozinhas quando o workflow Entrar mescla a PR. Canal de teste separado (staging) ainda não existe: o que está no `main` é o que o app baixa.
+`x.y.z` em três lugares sempre iguais: `versao` no `modulos.json` (é por ela que o app mostra **Atualizar**), a seção de
+cima do `CHANGELOG.md` e a marca `video-cartoon-v<versão>` no git (criada sozinha ao mesclar). As marcas antigas
+`v<versão>` vieram do meu-bot-video. Mudança que chega a quem usa sobe a versão no mesmo commit, em linguagem de quem
+usa: `z` para correção, `y` para coisa nova, `x` para o que quebra projeto ou motor antigo. O que está na `main` é o que o
+app baixa.
 
 ## PR entra sozinha
-Como no meu-bot, nenhuma pessoa é gargalo: PR de quem é do repositório entra na `main` sem ninguém apertar botão.
-- `Revisão Claude` (`.github/workflows/revisao-pr.yml`) comenta a PR quando ela abre. Precisa do segredo `CLAUDE_CODE_OAUTH_TOKEN`; sem ele, avisa e a PR segue.
-- `Entrar` (`.github/workflows/entrar.yml` + `ferramentas/entrar.mjs`) roda ao fim da revisão e a cada commit, rótulo ou título novo: junta a PR com a `main` de agora, roda o `ferramentas/checar.sh` no resultado e, passando, mescla, apaga o branch, aponta para a `main` as PRs empilhadas nele e cria a marca `v<versão>`.
-- Segura a PR: rascunho, rótulo `nao-mesclar`, "NÃO MESCLAR" no título, conversa da revisão sem resolver, conflito ou checagem falhando. Depois de resolver as conversas, chame de novo: `gh workflow run entrar.yml`.
-- PR empilhada (base em outro branch) espera a de baixo entrar. PR que mexe em `.github/workflows` entra à mão (o token do Actions não pode).
-- Quem usa o app recebe sozinho: o meu-bot-video-staging faz `git pull` da `main` deste repositório e reinstala o módulo quando a versão do `modulos.json` sobe.
 
-## Vídeo de tela
-O segundo módulo (`video-tela`, página "Estúdio de tela" em 127.0.0.1:8867, pasta `modulo-tela/` + `tela/`, versão e
-changelog próprios em `tela/CHANGELOG.md`, marca `tela-v<x>` no git).
+Como no meu-bot: PR de quem é do repositório entra na `main` sem ninguém apertar botão.
 
-- **Sozinho a cada lançamento:** o vigia olha os stagings do meu-bot (`gh release list`, a cada 30 min, opção
-  `VIGIAR_MIN`). Quando o app deste Mac já está na versão nova, cada item novo das notas vira um projeto: o agente olha o
-  app (`tela/olhar.mjs`) e escreve o roteiro, ou diz por que a novidade não aparece nas telas. Com "Gravar sozinho"
-  (padrão), a gravação sai em seguida.
-- **Gravação sem permissão de tela:** o app é dirigido pelo controle remoto dele (`tela/controle.mjs`: `pagina_abrir`,
-  `ui_clicar`, `ui_digitar`, `print_janela`), ~30 a 45 imagens por segundo da própria janela. Precisa do app aberto e do
-  Controle remoto ligado. O Estúdio nunca clica em Sair, Remover, Apagar, Enviar, Desligar e afins.
-- **Revisão e montagem:** um agente olha a gravação a 1 quadro por segundo e avisa de dado pessoal; com a opção "Desfocar dado pessoal" ligada, desfoca (e-mail, nome, token,
-  caminho com usuário); o [OpenScreen](https://github.com/getopenscreen/openscreen) 2.4.0 (MIT, instalado da release
-  oficial pelo `modulo-tela/instalar.sh`) põe cursor, zoom nos cliques, título e um texto por passo, e exporta.
-- **Entrega:** `<entregas>/passo-a-passo/<projeto>.mp4`. Nada é publicado sem o seu "sim".
-- **Regras** (ritmo, zooms, textos, revisão, destinos): `tela/REGRAS.md`. **O que usamos do OpenScreen:**
-  `tela/OPENSCREEN.md`. Tudo o que importava do repositório dele está nesses arquivos e em `tela/captura.mjs`.
-- Testar à parte: `MEU_BOT_VIDEO_DADOS=/tmp/x MODULO_OPCOES=opcoes.json PORTA=8868 node tela/server.mjs`, com
-  `opcoes.json` = `{"APP":"meu-bot-video-staging","VIGIAR_MIN":0}`.
-  Testes: `node --test tela/*.test.mjs` (o `ferramentas/checar.sh` roda).
-- **App de máquina fixa** (o meu-bot-compartilhado-staging só tem a janela da máquina dele): o Estúdio lê as `janelas`
-  da ferramenta `app` e trabalha na que existe, sem pedir a janela "local" (`abrirJanela`, em `tela/controle.mjs`).
-
-## Vídeo generativo
-O terceiro módulo (`video-generativo`, página "Estúdio generativo" em 127.0.0.1:8869, pasta `modulo-generativo/` +
-`generativo/`, versão e changelog próprios em `generativo/CHANGELOG.md`, marca `video-generativo-v<x>` no git).
-
-- **Uma frase vira um vídeo**, em um de cinco motores:
-  - `3dgs`: cena 3D feita de gaussian splats criados por código, com o [Spark](https://sparkjs.dev) 2.4 sobre o three.js 0.187;
-  - `ascii`: a cena 3D (malhas ou splats) redesenhada em caracteres, quadro a quadro (`generativo/base/ascii.js`);
-  - `pixel`: filme em pixel art pela skill [pixelcore](https://github.com/xikhar/pixelcore) 0.2;
-  - `misto` (Combinado): a mesma cena 3D passando por splats, ASCII e pixels, com cortina, tela dividida e fusão
-    (`visual(t)` no contrato; o filtro de pixels é `generativo/base/pixel.js`, não a pixelcore);
-  - `pilha` (Sprite stacking): objetos em pixel art que giram em falso 3D, feitos de fatias empilhadas. O agente
-    desenha as quatro vistas em Python (`node py.mjs`), fatia com o `views_to_slices.py` da skill
-    [sprite-stacking](https://github.com/danielwh2/sprite-stacking) (`node fatiar.mjs`) e a cena empilha as fatias
-    (`generativo/base/pilha.js`, sem three; palco próprio em `palco-pilha.js`; contrato em `generativo/CONTRATO-PILHA.md`).
-- **O agente olha o que faz:** ele escreve a `cena.js` na pasta do projeto e tira fotos dela (`node foto.mjs --folha 6`)
-  até a folha inteira ficar boa. O contrato da cena, com o que do Spark se usa, está em `generativo/CONTRATO.md`.
-- **Conferência e render:** o Estúdio fotografa 5 instantes (erro de página, quadro preto e cena parada reprovam, e o
-  agente corrige, até 3 tentativas), renderiza quadro a quadro num Chrome sem janela (`generativo/navegador.mjs`, sem
-  dependências) e o ffmpeg fecha o MP4. A mesma cena dá sempre o mesmo vídeo: o tempo é o do quadro. O motor `pixel`
-  é gravado pelo `record.mjs` da própria skill.
-- **Ajustes:** "Pedir ajuste" continua a conversa do agente daquele vídeo; cada render é uma versão (`v1.mp4`, `v2.mp4`…).
-- **Baixar e salvar:** cada vídeo pronto tem "Baixar vídeo" e "Salvar vídeo em uma pasta…" (a janela de escolher pasta
-  do sistema; o Estúdio copia com um nome legível e lembra a pasta). Idem para a imagem dos quadros.
-- **Entrega:** `<entregas>/generativo/<projeto>.mp4`. Sem som nesta versão. Nada é publicado sem o seu "sim".
-- **Bibliotecas em versão fixa**, fora do repositório (`<dados>/generativo/fontes`): three e Spark vêm do npm, conferidos
-  por sha256; a pixelcore e a sprite-stacking, do commit que foi lido. Todas MIT. O motor `pilha` cria, no primeiro
-  vídeo, um ambiente Python só dele (`python-pilha`: Pillow e NumPy; precisa do Python 3.9 ou mais novo). Trocar de versão é mexer em `generativo/fontes.mjs`.
-  A página da cena só enxerga 127.0.0.1: nada de CDN, fonte ou imagem de fora.
-- Testar à parte: `MEU_BOT_VIDEO_DADOS=/tmp/x PORTA=8870 node generativo/server.mjs`.
-  Testes: `node --test generativo/*.test.mjs` (o `ferramentas/checar.sh` roda).
-
-## Folha de quadros
-O quarto módulo (`folha-de-quadros`, página "Estúdio de folhas" em 127.0.0.1:8871, pasta `modulo-folhas/` +
-`folhas/`, versão e changelog próprios em `folhas/CHANGELOG.md`, marca `folha-de-quadros-v<x>` no git).
-
-- **Uma frase vira uma folha:** de 2 a 12 quadros lado a lado numa imagem só, como um storyboard. Não há render de
-  vídeo: a folha sai em minutos.
-- **É a cena do Vídeo generativo, fotografada:** o módulo importa de `generativo/` o palco, o Chrome sem janela, as
-  bibliotecas e a conferência por fotos (é o único módulo que importa de outro). Motores `3dgs`, `ascii`, `misto` e
-  `pilha`; o `pixel` fica de fora, porque a pixelcore grava o filme inteiro e não tem fotos da cena. O que é só da
-  folha (pedido, grade, o que o agente recebe e responde) está em `folhas/folhas.mjs`.
-- **Um quadro é um instante:** a cena dura 2 s por quadro e cada quadro é a foto do meio da janela dele. O agente vê
-  os mesmos quadros da entrega com `node foto.mjs --folha <n>`.
-- **Conferência e montagem:** o Estúdio fotografa os quadros em tamanho cheio (erro de página, quadro preto e quadro
-  repetido reprovam, e o agente corrige, até 3 tentativas) e o ffmpeg monta a imagem (`montarFolha`, em
-  `generativo/quadro.mjs`): quadros em pé a 540 px, até 6 por linha; deitados e quadrados a 960 px, até 3.
-- **Ajustes:** "Pedir ajuste" continua a conversa do agente daquela folha; cada montagem é uma versão
-  (`folha-v1.jpg`, `folha-v2.jpg`…), com os quadros soltos em `quadros-v<n>/`.
-- **Entrega:** `<entregas>/folhas/<projeto>.jpg`. Os projetos ficam em `<dados>/folhas/projetos`; as bibliotecas são
-  as de `<dados>/generativo/fontes`. Nada é publicado sem o seu "sim".
-- Testar à parte: `MEU_BOT_VIDEO_DADOS=/tmp/x PORTA=8872 node folhas/server.mjs`.
-  Testes: `node --test folhas/*.test.mjs` (o `ferramentas/checar.sh` roda).
-
-## Vídeo de cinema
-O quinto módulo (`video-cinema`, página "Estúdio de cinema" em 127.0.0.1:8873, pasta `modulo-cinema/` + `cinema/`,
-versão e changelog próprios em `cinema/CHANGELOG.md`, marca `video-cinema-v<x>` no git).
-- **O que faz:** um plano de cinema de 3 a 8 segundos, em 1080p, feito no Blender a partir de uma frase. O caminho é
-  pedido → **ficha do plano** → construção → **quadro de teste** → render → entrega, e para duas vezes para você decidir:
-  na ficha (antes de construir) e no quadro de teste (antes do render, que é a parte cara).
-- **Receitas** (`cinema/receitas.mjs` + `cinema/receitas/<id>.md`): `barras` (gráfico de barras), `domino` e `laco`
-  (fundo em laço perfeito). Cada uma tem uma cena de exemplo que funciona (`cinema/exemplos/<id>.py`), de onde o agente
-  parte. O ofício está em `cinema/MANUAL.md`. Receitas, manual e exemplos são texto e código deste repositório.
-- **Blender sem janela, não o MCP.** O agente escreve `cena.py` (uma função `montar(ctx)` que usa a biblioteca
-  `cinema/base/mbv.py`; contrato em `cinema/CONTRATO.md`) e o Estúdio roda `blender -b --factory-startup` com o palco
-  (`cinema/base/palco.py`). Assim o plano é reproduzível, o "Interromper" mata o processo e o render continua dos quadros
-  que já estão no disco. O único ponto que chama o Blender é `cinema/blender.mjs`; o agente só tem
-  `Bash(node foto.mjs:*)`, nunca `blender` nem `python` soltos.
-- **Como o agente trabalha:** tira fotos da cena (`node foto.mjs --folha 6` monta uma folha de quadros; `--t 1.5,3` tira
-  quadros maiores), olha e corrige. O Estúdio confere por conta própria (erro no Blender, quadro preto ou de uma cor só,
-  cena parada, texto fora do quadro) e pede correção até 3 vezes.
-- **Quadro de teste e teto:** o quadro é renderizado na qualidade do clipe; o tempo dele × o número de quadros dá a
-  estimativa mostrada na aprovação. Se passar do teto (opção `TETO_RENDER`, 30 min), as amostras caem até caber e o
-  quadro é refeito, para você aprovar o que vai sair de verdade (`cinema/render.mjs`, `orcamento`).
-- **Gostos:** lê `<dados>/gostos/GOSTOS.md` (a mesma memória dos outros Estúdios) e `docs/produto.md`.
-- **Entrega:** `<entregas>/cinema/<projeto>.mp4`, sem som. Dados em `<dados>/cinema/projetos/<id>/`.
-- **Blender:** 4.2 ou mais novo. O caminho vem de `MEU_BOT_VIDEO_BLENDER`, do `blender` do `config.json`, dos lugares
-  de costume ou do PATH.
-- Testar à parte: `MEU_BOT_VIDEO_DADOS=/tmp/x PORTA=8874 node cinema/server.mjs`.
-  Testes: `node --test cinema/*.test.mjs` (sem Blender nem agente; o `ferramentas/checar.sh` roda).
-
-## Vídeo de fantasia
-O sexto módulo (`video-fantasia`, página "Estúdio de fantasia" em 127.0.0.1:8875, pasta `modulo-fantasia/` +
-`fantasia/`, versão e changelog próprios em `fantasia/CHANGELOG.md`, marca `video-fantasia-v<x>` no git).
-- **O que faz:** uma cena curta de animação 3D, de 8 a 20 segundos, em 1080p, feita no Blender a partir de uma frase:
-  bonecos de cabeça grande, com rosto desenhado, túnica e mãos soltas, atuando num cenário low-poly, em 3 a 6 planos
-  com corte. Sem voz, sem som e sem texto. O caminho é **pedido → roteiro → construção → folha de teste → render →
-  entrega**, com duas paradas suas: o roteiro (antes da construção) e a folha de teste, com um quadro de cada plano
-  (antes do render).
-- **A biblioteca** (`fantasia/base/`): `boneco.py` (bonecos montados por peças e os gestos deles; não há esqueleto,
-  as peças se movem e as mangas acompanham as mãos), `rosto.py` (rostos desenhados por código, com numpy),
-  `cenario.py`, `efeitos.py`, `planos.py` (um plano = um trecho de tempo com a sua câmera) e `pecas.py` (as formas
-  de base). O ofício está em `fantasia/MANUAL.md`, o contrato em `fantasia/CONTRATO.md` e há duas cenas de exemplo
-  que funcionam em `fantasia/exemplos/`. Tudo é texto e código deste repositório.
-- **Em cima do Estúdio de cinema:** quem chama o Blender é o `cinema/blender.mjs`, e o render retomável, o orçamento
-  de tempo e o MP4 são os de `cinema/render.mjs`. Só o palco é outro (`fantasia/base/palco.py`, escolhido por
-  `MBV_PALCO`): ele usa o EEVEE (cerca de 1,5 s por quadro em 1080p) e, em cada quadro, escolhe a câmera do plano,
-  posa os bonecos e chama os efeitos. Nada é quadro-chave nos bonecos: a pose é função do instante.
-- **Conferência:** erro no Blender, planos com buraco ou sobra, quadro preto ou de uma cor só, cena parada e nenhum
-  boneco enquadrado reprovam a cena; o agente tem até duas correções.
-- **Entrega:** `<entregas>/fantasia/<projeto>.mp4`, sem som. Dados em `<dados>/fantasia/projetos/<id>/`.
-- Testar à parte: `MEU_BOT_VIDEO_DADOS=/tmp/x PORTA=8874 node fantasia/server.mjs`.
-  Testes: `node --test fantasia/*.test.mjs` (sem Blender nem agente; o `ferramentas/checar.sh` roda).
-
-## Vídeo de colagem
-O sétimo módulo (`video-colagem`, página "Estúdio de colagem" em 127.0.0.1:8881, pasta `modulo-colagem/` +
-`colagem/`, versão e changelog próprios em `colagem/CHANGELOG.md`, marca `video-colagem-v<x>` no git).
-- **O que faz:** uma história real contada em cima de um mapa, de 25 a 60 segundos, em 16:9 ou 9:16, com narração: o
-  mapa gravado em papel, a câmera que voa entre lugares de verdade e recortes em retícula, tinta amarela e letras de
-  recorte que caem na palavra em que são ditos. É o único módulo que nasce **da narração**. O caminho é **pedido →
-  roteiro → narração → construção → folha de teste → render → entrega**, com três paradas suas: o roteiro (com as
-  fontes), a narração (você ouve antes de qualquer desenho) e a folha de teste (doze quadros e a tabela das batidas).
-- **Narração:** a voz local (`colagem/voz.py narrar`, o Kokoro do Vídeo cartoon, um trecho por vez com respiros) ou um
-  áudio enviado (`ouvir` transcreve; o agente só divide em batidas, sem reescrever). Nos dois casos o
-  `voz.py alinhar` acha o tempo de cada palavra do roteiro (faster-whisper) e grava o `timing.json`, que é o que a
-  cena lê: `deixa(3, "petróleo")` é o quadro em que a palavra é dita na batida 3.
-- **A base** (`colagem/base/`): `lib.py` (papel, recorte, retícula, tinta, letras de recorte), `atlas.py` (o mapa de
-  qualquer lugar, montado pela configuração `MAPA` da cena com os dados do Natural Earth), `figuras.py` (figuras
-  desenhadas por código), `palco.py` (tempos, câmera, elementos e o desenho de cada quadro) e `rodar.py` (fotos,
-  folha, conferência e render em vários processos, com os efeitos sonoros feitos por código). O agente escreve só a
-  `cena.py` do projeto, a partir de um exemplo que funciona (`colagem/exemplos/alasca`, 16:9, e
-  `colagem/exemplos/acre`, 9:16). O ofício está em `colagem/MANUAL.md` e o contrato em `colagem/CONTRATO.md`.
-- **Quem chama o Python** é só o `colagem/python.mjs`. O agente da cena tem `Read,Write,Edit,Glob,Grep` e
-  `Bash(node foto.mjs:*)`; o do roteiro pesquisa (`WebSearch,WebFetch`) e não roda comando nem escreve arquivo.
-- **Conferência:** erro na cena, `deixa` com palavra que não está na batida, mapa acabando dentro do quadro, texto
-  cortado na borda, quadro vazio e trecho de 2,5 s parado reprovam; o agente tem até duas correções.
-- **O que é baixado** (`colagem/fontes.mjs`, só quando um vídeo precisa): quatro famílias de tipos do Google Fonts
-  (OFL e Apache 2.0) e quatro arquivos do Natural Earth (domínio público), de commit fixo e conferidos por sha256, e
-  um ambiente Python só do módulo (NumPy, OpenCV e Pillow). Tudo em `<dados>/colagem/fontes/`, nada no repositório.
-- **Entrega:** `<entregas>/colagem/<projeto>.mp4`, com som. Dados em `<dados>/colagem/projetos/<id>/`.
-- Testar à parte: `MEU_BOT_VIDEO_DADOS=/tmp/x PORTA=8882 node colagem/server.mjs`.
-  Testes: `node --test colagem/*.test.mjs` (sem Python, voz nem agente; o `ferramentas/checar.sh` roda).
+- **Testes** (`testes.yml`) roda o `ferramentas/checar.sh` em toda PR, inclusive de fork, só com leitura e sem segredo.
+- **Revisão Claude** (`revisao-pr.yml`) comenta a PR quando ela abre (precisa do segredo `CLAUDE_CODE_OAUTH_TOKEN`).
+- **Entrar** (`entrar.yml` + `ferramentas/entrar.mjs`) junta a PR com a `main`, roda a checagem e, passando, mescla e
+  cria a marca da versão.
+- **Segura a PR:** rascunho, rótulo `nao-mesclar`, "NÃO MESCLAR" no título, conversa da revisão sem resolver, conflito
+  ou checagem falhando. PR de fork e PR que mexe em `.github/workflows` entram à mão.
 
 ## Onde ficam os dados
 Tudo o que é seu ou é gerado mora **fora do repositório**, em `~/.local/share/meu-bot-video` (ou `MEU_BOT_VIDEO_DADOS`):
@@ -244,23 +137,33 @@ mesmo nome vence). O cenário de um vídeo conta como uma montagem. Quem não ca
 do render de teste da conferência (`naVezDoRender` em `pagina/server.mjs`). A parte pura da fila está em `pagina/vagas.mjs`
 (testes: `node --test pagina/*.test.mjs`).
 
-## Blender
-Quem usa o Blender é o **Estúdio de cinema**, sempre sem janela (`blender -b`, seção [Vídeo de cinema](#vídeo-de-cinema)).
-O Estúdio de vídeo (cartoon) não usa o Blender.
-
-O **MCP for Blender** (add-on `blender_mcp.py`, servidor em `127.0.0.1:9876` com o Blender aberto) é só uma ferramenta
-de desenvolvimento, para quem quer mexer numa cena à mão pelo Claude Code desta pasta. Nenhum módulo depende dele:
-`claude mcp add -s local blender -- ~/.local/bin/uv run --directory <mcp-for-blender> mcp-for-blender`.
-
 ## Estilos do Grok Bot (Vetor Flat) — adicionados em 25/11/2026
 - `estilos/motores/vetor-flat/` (sem ATO, "Rafael Contra o Relógio") e `estilos/motores/vetor-flat-atos/` (com ATO e barra das 9 etapas,
   "O Cavaleiro e o Dragão"): motores no formato do `CONTRATO.md`, já no catálogo (99 estilos). Ainda `pronto: false`: quadros e som passam,
   mas o `qa_motion` reprova (câmera parada); detalhes no `conferencia` de cada `estilo.json`.
 - `estilos/grok/`: gosto do estilo (`gosto-vetor-flat.json`: paleta, elenco, texto, som, modos com/sem ATO), roteiros dos vídeos feitos,
-  10 roteiros narrados de 60 s, código original, MP4 entregues, folhas de quadros e as 10 cenas realistas. Comece por `estilos/grok/LEIA-ME.md`.
+  10 roteiros narrados de 60 s, código original e folhas de quadros (os MP4 e as cenas realistas ficaram só no Mac de origem, fora do git). Comece por `estilos/grok/LEIA-ME.md`.
 - `estilos/catalogo.mjs` agora mantém no catálogo os motores próprios que têm um bloco `"catalogo"` no `estilo.json`.
 
 ## Ferramentas (só leitura, não mudam nada)
 - `node ferramentas/conferir-minutagem.mjs <slug>` — para motor com minutagem: em 4 roteiros (padrão, mínimo, máximo, opcionais desligadas), a duração do servidor, do desenho e do som tem de ser a mesma, e cada marca tem de cair no mesmo quadro no desenho e no som. `--quadros <pasta>` tira quadros de cada cena.
-- `sh ferramentas/checar.sh` — sintaxe do JS, JSONs (config, catálogo, motores, projetos, gostos), motores completos, Estúdio no ar e `.venv`.
+- `sh ferramentas/checar.sh` — a prova do repositório: sintaxe do JS, do sh e do Python, JSONs, motores completos, versão e testes; termina em `erros: 0`. `CHECAR_MINUTAGEM=1` roda também a conferência de minutagem (precisa do lemo-opuscar e do Chrome; ~1 min por motor).
 - `sh ferramentas/conferir-motor.sh <slug> [--video | --qa arquivo.mp4]` — a mesma conferência do servidor, sem marcar `pronto`.
+
+## Licença e terceiros
+
+Código do módulo: [MIT](LICENSE). O que veio de terceiros mantém a licença e o crédito ao lado, no `CREDITS` de cada
+motor e nos arquivos de licença:
+
+- **Código adaptado do [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar)** (MIT, © 2026 SecondFirst Pty Ltd,
+  LemoLab) nos motores archive-lighttable, art-deco, assembly-line-diagram, blueprint, brick-toy, crayon-book, game-show
+  e neon-tubes (veja o `CREDITS` de cada um). O lemo-opuscar em si não vem aqui: ele é o renderizador, instalado à parte.
+- **three.js** (MIT) em `estilos/motores/cartoon-3d/vendor` e `estilos/motores/brick-toy/vendor` (`THREE-LICENSE`);
+  **flubber** (MIT, Noah Veltman) nos motores vetor-flat (`FLUBBER-LICENSE`).
+- **Fontes** (SIL Open Font License 1.1), com o texto da licença em `fonts/` de cada motor.
+- **Poly Haven** (CC0): a madeira, o jogo de chá e a luminária do brick-toy.
+- **Música:** nenhuma faixa vem no repositório. O Estúdio usa a biblioteca local do huashu-motion (licença livre, fora
+  do repositório) ou trilha gerada; os efeitos são sintetizados em numpy (`mix.py` de cada motor), e as `trilha.flac`
+  dos motores vetor-flat são síntese procedural.
+
+Como contribuir: [CONTRIBUTING.md](CONTRIBUTING.md).

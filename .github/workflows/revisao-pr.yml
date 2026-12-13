@@ -1,7 +1,8 @@
 # Revisão automática de PR, como no meu-bot: toda PR aberta, reaberta ou tirada de rascunho por quem é do repositório
 # ganha uma revisão do Claude em comentários inline. Push novo NÃO revisa de novo. Rótulo "sem-claude" pula.
-# Precisa do segredo CLAUDE_CODE_OAUTH_TOKEN (gh secret set CLAUDE_CODE_OAUTH_TOKEN -R diegofornalha/meu-bot-video);
-# sem ele a revisão é pulada com um aviso e a PR segue só com a checagem do workflow Entrar, que roda ao fim deste.
+# Precisa do segredo CLAUDE_CODE_OAUTH_TOKEN (gh secret set CLAUDE_CODE_OAUTH_TOKEN); sem ele a revisão é pulada com um
+# aviso e a PR segue só com a checagem do workflow Entrar, que roda ao fim deste.
+# Quem pode ter PR revisada e mesclada sozinha: a lista abaixo e a AUTORES do ferramentas/entrar.mjs (mantenha iguais).
 name: Revisão Claude
 on:
   pull_request:
@@ -44,12 +45,14 @@ jobs:
             Repositório ${{ github.repository }}, PR #${{ github.event.pull_request.number }}. Responda em português do Brasil.
             Leia a PR com `gh pr view ${{ github.event.pull_request.number }} --comments` e o diff com
             `gh pr diff ${{ github.event.pull_request.number }}`. Checklist:
-            - mudança no módulo sobe a versão no modulos.json e ganha a seção de mesma versão no topo do CHANGELOG.md;
-            - motor de estilo novo ou alterado segue o estilos/CONTRATO.md (arquivos, minutagem, som casado com a imagem)
-              e sobe a `versao` do estilo.json quando o motor muda;
+            - mudança que chega a quem usa sobe a `versao` no modulos.json e ganha a seção de mesma versão no topo do
+              CHANGELOG.md da raiz, em linguagem de quem usa;
+            - o serviço da página continua só em 127.0.0.1 e recusa pedido sem o token; a página não carrega nada de fora;
+            - instalar.sh, desinstalar.sh e testar.sh rodam em sh no macOS e no Linux, sem caminho de uma pessoa
+              (só variáveis com padrão), e o desinstalar.sh nunca apaga dados (~/.local/share/meu-bot-video (projetos, gostos e motores));
             - nenhum segredo, token, credencial ou caminho pessoal no diff;
-            - erro de comando externo (render, ffmpeg, python, agente) vira texto para a pessoa na tela, não só log;
-            - nada fora do escopo descrito na PR; README e CONTRATO acompanham o que mudou.
+            - erro de comando externo vira texto para a pessoa (na página ou no `teste=erro`), não só log;
+            - nada fora do escopo descrito na PR; o README acompanha o que mudou.
             Publique cada problema como comentário inline na linha certa, curto e com a correção sugerida.
             Se não achar problema, deixe UM comentário na PR dizendo o que conferiu. Não aprove nem peça mudanças
             formalmente (review): só comentários. Não altere arquivos.
